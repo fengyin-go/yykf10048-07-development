@@ -17,6 +17,7 @@ from app.services.quota import QuotaService
 from app.services.schedule import ScheduleService
 from app.services.dependency import DependencyService
 from app.services.drain import DrainService
+from app.services.recovery import RecoveryService
 from app.services.alert import AlertService
 from app.services.checkpoint import CheckpointService
 from app.services.deadletter import DeadletterService
@@ -39,6 +40,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "schedule": ScheduleService(),
     "dependency": DependencyService(),
     "drain": DrainService(),
+    "recovery": RecoveryService(),
     "alert": AlertService(),
     "checkpoint": CheckpointService(),
     "deadletter": DeadletterService(),

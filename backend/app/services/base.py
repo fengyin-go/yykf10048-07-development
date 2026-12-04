@@ -6,6 +6,32 @@ from typing import Any
 from app.store import store
 
 
+class DomainReject(Exception):
+    """领域规则拒绝：路由层转为 ok=False 的统一动作回执，而不是 500。"""
+
+
+def writeback_drain(task: str, result: str) -> None:
+    """把接管/状态确认的处理结果回写到对应停服清单的「处理结果」列。
+
+    停服清单按「未完成任务」列匹配，同一停服单可挂多个任务，逐单追加，
+    重复回写同一结果只保留一次（重送接管单幂等）。
+    """
+    drains = store.rows("drain")
+    changed = False
+    for drain in drains:
+        tasks = [item.strip() for item in str(drain.get("未完成任务", "")).split(",") if item.strip()]
+        if task not in tasks:
+            continue
+        existing = str(drain.get("处理结果", "") or "")
+        lines = [line.strip() for line in existing.splitlines() if line.strip()]
+        if result not in lines:
+            lines.append(result)
+        drain["处理结果"] = "\n".join(lines)
+        changed = True
+    if changed:
+        store.save("drain", drains)
+
+
 class BaseModuleService:
     MODULE = ""
     ENTITY = ""

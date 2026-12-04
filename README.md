@@ -11,13 +11,14 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
-│   ├── src/data/modules.ts              18个业务模块配置
+│   ├── src/data/modules.ts              业务模块配置（含恢复接管）
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
 │   ├── app/routers/resource.py  通用查询/导出/登记/动作接口
 │   ├── app/services/<key>.py    每个模块独立领域逻辑
-│   ├── app/services/base.py     共享服务骨架
+│   ├── app/services/recovery.py 优雅停服恢复接管单（待核清/幂等办结）
+│   ├── app/services/base.py     共享服务骨架与跨模块回写
 │   └── app/store.py          内存数据仓库与示例数据
 ├── .gitignore
 └── docker-compose.yml
@@ -65,6 +66,7 @@ npm run dev
 | 定时任务 | `schedule` | 定时任务 | 任务名称、cron表达式、上次执行 |
 | 依赖检查 | `dependency` | 依赖检查 | 检查名称、前置任务、超时阈值 |
 | 优雅停服 | `drain` | 优雅停服 | 停服时间、排空窗口、未完成任务 |
+| 恢复接管 | `recovery` | 恢复接管单 | 接管单编号、关联租约、任务编号、原/接管执行器、回执情况 |
 | 告警规则 | `alert` | 告警规则 | 规则名称、监控指标、告警阈值 |
 | 检查点 | `checkpoint` | 检查点 | 检查点名称、快照时间、恢复位置 |
 | 死信队列 | `deadletter` | 死信 | 死信编号、原始队列、失败原因 |

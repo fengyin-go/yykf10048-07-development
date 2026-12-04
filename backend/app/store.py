@@ -66,6 +66,24 @@ class Store:
     def find(self, module, entry_id):
         return next((row for row in self.rows(module) if row["id"] == entry_id), None)
 
+    def save(self, module, records):
+        """把事务内对其他模块记录的修改一并落库。
+
+        普通 ``edit`` 只提交当前模块；跨模块联动（如接管单改写租约负责人、
+        回写停服清单）拿到的是同一事务连接里的快照，需要显式保存，
+        否则提交时只会写回当前模块。
+        """
+        active = self.active.get()
+        if active is None:
+            raise RuntimeError("save 只能在 edit 事务内调用")
+        db, current, _ = active
+        if module == current:
+            return
+        db.execute(
+            "UPDATE modules SET records=? WHERE name=?",
+            (json.dumps(records, ensure_ascii=False), module),
+        )
+
     def overview(self):
         with closing(self.connect()) as db:
             modules = []
